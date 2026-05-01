@@ -1,7 +1,5 @@
 import 'package:lima/core/models/user.dart';
 
-//import 'package.lima/core/models/user.dart';
-
 class SubordinateLeaveSummary {
   final UserInfo subordinate;
   final int totalLeavesTaken;
@@ -20,7 +18,7 @@ class SubordinateLeaveSummary {
       subordinate: UserInfo.fromJson(json['subordinate']),
       totalLeavesTaken: json['totalLeavesTaken'],
       lastLeaveEndDate: json['lastLeaveEndDate'] != null ? DateTime.parse(json['lastLeaveEndDate']) : null,
-        isCurrentlyOnLeave: json['isCurrentlyOnLeave'] ?? false,
+      isCurrentlyOnLeave: json['isCurrentlyOnLeave'] ?? false,
     );
   }
 }

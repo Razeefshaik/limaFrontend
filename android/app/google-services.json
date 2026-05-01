@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1085353947672",
+    "project_id": "lima-74d3d",
+    "storage_bucket": "lima-74d3d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1085353947672:android:0ff3314624763ebce0896d",
+        "android_client_info": {
+          "package_name": "com.example.lima"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDbMwUNqA7H1YHmXnLGjrbgWlSy44MMCng"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

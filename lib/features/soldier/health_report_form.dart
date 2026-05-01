@@ -19,8 +19,14 @@ class _HealthReportFormScreenState
   HealthStatus _selectedStatus = HealthStatus.FIT;
   bool _isLoading = false;
 
+  @override
+  void dispose() {
+    _symptomsController.dispose();
+    super.dispose();
+  }
+
   void _submitReport() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_formKey.currentState?.validate() != true) return;
 
     setState(() { _isLoading = true; });
 
@@ -32,19 +38,20 @@ class _HealthReportFormScreenState
             : null,
       );
 
-      await showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('Success'),
-          content: const Text('Your health report has been submitted.'),
-          actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-        ),
-      );
-      if(mounted) Navigator.of(context).pop();
+      if (mounted) {
+        await showDialog(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: const Text('Success'),
+            content: const Text('Your health report has been submitted.'),
+            actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+          ),
+        );
+        if(mounted) Navigator.of(context).pop();
+      }
 
     } catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
     } finally {
       if(mounted) setState(() { _isLoading = false; });
     }
@@ -66,7 +73,7 @@ class _HealthReportFormScreenState
                 items: HealthStatus.values
                     .map((status) => DropdownMenuItem(
                   value: status,
-                  child: Text(status.name.replaceAll('_', ' ')),
+                  child: Text(status.toString().split('.').last.replaceAll('_', ' ')),
                 ))
                     .toList(),
                 onChanged: (value) {
@@ -86,7 +93,7 @@ class _HealthReportFormScreenState
               const SizedBox(height: 32),
               CustomButton(
                 text: 'Submit Report',
-                onPressed: _submitReport,
+                onPressed: _isLoading ? null : _submitReport,
                 isLoading: _isLoading,
               ),
             ],

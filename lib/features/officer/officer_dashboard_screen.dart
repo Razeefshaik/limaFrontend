@@ -31,30 +31,46 @@ class _OfficerDashboardScreenState extends ConsumerState<OfficerDashboardScreen>
     final List<BottomNavigationBarItem> finalItems = [];
     final List<String> finalTitles = [];
 
-    if (userRank == 'BC' || userRank == 'JCO') {
+    // --- THIS IS THE FINAL, CORRECTED LOGIC ---
+
+    // All ranks except KING can apply for leave, so they get the "My Actions" tab.
+    if (userRank == 'QUEEN' || userRank == 'ROOK' || userRank == 'KNIGHT' || userRank == 'BISHOP') {
       finalScreens.add(const SoldierActionsView());
       finalItems.add(const BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'My Actions'));
       finalTitles.add('My Personal Actions');
     }
 
-    if (userRank == 'JCO' || userRank == 'BC' || userRank == 'CO') {
+    if (userRank != 'ROOK') {
       finalScreens.add(const LeaveApprovalScreen());
       finalItems.add(const BottomNavigationBarItem(icon: Icon(Icons.assignment_late_outlined), label: 'Approvals'));
       finalTitles.add('Leave Approvals');
-
-      finalScreens.add(const ReportsScreen());
-      finalItems.add(const BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), label: 'Reports'));
-      finalTitles.add('Unit Reports');
     }
 
-    if (userRank == 'CO' || userRank == 'BC') {
+    // All officer ranks have a "Reports" tab.
+    finalScreens.add(const ReportsScreen());
+    finalItems.add(const BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), label: 'Reports'));
+    finalTitles.add('Unit Reports');
+
+    // Only KING, QUEEN, and KNIGHT can verify new user accounts.
+    if (userRank == 'KING' || userRank == 'QUEEN' || userRank == 'KNIGHT') {
       finalScreens.add(const UserVerificationScreen());
       finalItems.add(const BottomNavigationBarItem(icon: Icon(Icons.verified_user_outlined), label: 'Verification'));
       finalTitles.add('Account Verification');
     }
+    // --- END OF LOGIC ---
 
+    // Safety check to prevent index out of bounds errors
     if (_selectedIndex >= finalItems.length) {
       _selectedIndex = 0;
+    }
+
+    // A final check to ensure we always have at least 2 items if the list is not empty.
+    // This is a defensive measure against the crash.
+    if (finalItems.length == 1) {
+      return Scaffold(
+        appBar: AppBar(title: Text(finalTitles.first)),
+        body: finalScreens.first,
+      );
     }
 
     return Scaffold(

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum HealthStatus { FIT, UNFIT, LIGHT_DUTY }
+enum HealthStatus { FIT, UNFIT }
 
 @immutable
 class HealthReport {

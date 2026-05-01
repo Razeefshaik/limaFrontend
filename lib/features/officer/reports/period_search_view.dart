@@ -6,14 +6,14 @@ import 'package:lima/core/providers/data_providers.dart';
 import 'package:lima/core/shared_widgets/custom_button.dart';
 import 'package:lima/core/shared_widgets/info_card.dart';
 
-class LeaveAnalysisView extends ConsumerStatefulWidget {
-  const LeaveAnalysisView({super.key});
+class PeriodSearchView extends ConsumerStatefulWidget {
+  const PeriodSearchView({super.key});
 
   @override
-  ConsumerState<LeaveAnalysisView> createState() => _LeaveAnalysisViewState();
+  ConsumerState<PeriodSearchView> createState() => _PeriodSearchViewState();
 }
 
-class _LeaveAnalysisViewState extends ConsumerState<LeaveAnalysisView> {
+class _PeriodSearchViewState extends ConsumerState<PeriodSearchView> {
   final _daysController = TextEditingController(text: '30');
   List<LeaveRequest>? _results;
   bool _isLoading = false;
@@ -25,15 +25,19 @@ class _LeaveAnalysisViewState extends ConsumerState<LeaveAnalysisView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _search());
   }
 
+  @override
+  void dispose() {
+    _daysController.dispose();
+    super.dispose();
+  }
+
   void _search() async {
     final days = int.tryParse(_daysController.text);
     if (days == null || days <= 0) {
-      setState(() { _error = 'Please enter a valid number of days.'; _results = null; });
+      if (mounted) setState(() { _error = 'Please enter a valid number of days.'; _results = null; });
       return;
     }
-
-    setState(() { _isLoading = true; _error = null; _results = null; });
-
+    if (mounted) setState(() { _isLoading = true; _error = null; _results = null; });
     try {
       final results = await ref.read(apiServiceProvider).getLeavesInLastDays(days);
       if (mounted) setState(() => _results = results);
@@ -45,16 +49,11 @@ class _LeaveAnalysisViewState extends ConsumerState<LeaveAnalysisView> {
   }
 
   @override
-  void dispose() {
-    _daysController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final formatter = DateFormat('dd MMM yyyy');
 
     return Scaffold(
+      appBar: AppBar(title: const Text('Search Leaves by Period')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -69,7 +68,7 @@ class _LeaveAnalysisViewState extends ConsumerState<LeaveAnalysisView> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                CustomButton(text: 'Search', onPressed: _isLoading ? () {} : _search),
+                CustomButton(text: 'Search', onPressed: _isLoading ? null : _search),
               ],
             ),
             const SizedBox(height: 16),
@@ -93,7 +92,7 @@ class _LeaveAnalysisViewState extends ConsumerState<LeaveAnalysisView> {
                   return InfoCard(
                     child: ListTile(
                       title: Text(leave.user.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text('ID: ${leave.user.armyId} | Bty: ${leave.user.bty.toString().split('.').last}'),
+                      subtitle: Text('User ID: ${leave.user.armyId} | Team: ${leave.user.bty.toString().split('.').last}'),
                       trailing: Text('${formatter.format(leave.fromDate)}\nto\n${formatter.format(leave.toDate)}', textAlign: TextAlign.right),
                     ),
                   );

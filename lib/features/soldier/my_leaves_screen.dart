@@ -18,13 +18,9 @@ class MyLeavesScreen extends ConsumerWidget {
       body: leaveHistoryAsync.when(
         data: (leaves) {
           if (leaves.isEmpty) {
-            return Center(
-              child: RefreshIndicator(
-                onRefresh: () => ref.refresh(myLeaveHistoryProvider.future),
-                child: ListView(
-                  children: const [Center(child: Text('You have no leave requests.'))],
-                ),
-              ),
+            return RefreshIndicator(
+              onRefresh: () => ref.refresh(myLeaveHistoryProvider.future),
+              child: ListView(children: const [Center(child: Padding(padding: EdgeInsets.all(16.0), child: Text('You have no leave requests.')))]),
             );
           }
           return RefreshIndicator(
@@ -39,15 +35,49 @@ class MyLeavesScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '${formatter.format(leave.fromDate)} - ${formatter.format(leave.toDate)}',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                          Chip(label: Text('${leave.duration} Days')),
+                        ],
+                      ),
                       Text(
-                        '${formatter.format(leave.fromDate)} - ${formatter.format(leave.toDate)}',
-                        style: Theme.of(context).textTheme.titleLarge,
+                        'Applied on: ${formatter.format(leave.dateApplied)}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
                       ),
                       const SizedBox(height: 8),
                       Text('Reason: ${leave.reason}'),
+                      Text('AL/CL: ${leave.location}'),
                       const Divider(height: 24),
                       Text('Approval Status', style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 8),
+                      if (leave.remarks != null && leave.remarks!.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.grey.shade700),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Officer Remarks:', style: TextStyle(fontWeight: FontWeight.bold)),
+                              const SizedBox(height: 4),
+                              Text(leave.remarks!),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      const Divider(height: 24),
                       _buildApprovalTracker(leave, leave.user.rank),
                     ],
                   ),
@@ -65,22 +95,35 @@ class MyLeavesScreen extends ConsumerWidget {
   Widget _buildApprovalTracker(LeaveRequest leave, Rank applicantRank) {
     List<Widget> steps = [];
 
-    // Build the chain of command based on the applicant's rank
-    if (applicantRank == Rank.OR) {
-      steps.add(_ApprovalStep(title: 'JCO Approval', isApproved: leave.approvedByJCO, isPending: leave.pendingWithRank == Rank.JCO));
-    }
-    if (applicantRank == Rank.OR || applicantRank == Rank.JCO) {
-      steps.add(_ApprovalStep(title: 'BC Approval', isApproved: leave.approvedByBC, isPending: leave.pendingWithRank == Rank.BC));
-    }
-    if (applicantRank != Rank.CO) {
-      steps.add(_ApprovalStep(title: 'CO Approval', isApproved: leave.approvedByCO, isPending: leave.pendingWithRank == Rank.CO));
+    switch(applicantRank) {
+      case Rank.PAWN_SIPAHI:
+        steps.add(_ApprovalStep(title: 'Bishop Approval', isApproved: leave.approvedByBishop, isPending: leave.pendingWithRank == Rank.BISHOP));
+        steps.add(_ApprovalStep(title: 'Knight Approval', isApproved: leave.approvedByKnight, isPending: leave.pendingWithRank == Rank.KNIGHT));
+        break;
+      case Rank.BISHOP:
+        steps.add(_ApprovalStep(title: 'Knight Approval', isApproved: leave.approvedByKnight, isPending: leave.pendingWithRank == Rank.KNIGHT));
+        break;
+      case Rank.ROOK:
+        steps.add(_ApprovalStep(title: 'Knight Approval', isApproved: leave.approvedByKnight, isPending: leave.pendingWithRank == Rank.KNIGHT));
+        steps.add(_ApprovalStep(title: 'Queen Approval', isApproved: leave.approvedByQueen, isPending: leave.pendingWithRank == Rank.QUEEN));
+        steps.add(_ApprovalStep(title: 'King Approval', isApproved: leave.approvedByKing, isPending: leave.pendingWithRank == Rank.KING));
+        break;
+      case Rank.KNIGHT:
+        steps.add(_ApprovalStep(title: 'Queen Approval', isApproved: leave.approvedByQueen, isPending: leave.pendingWithRank == Rank.QUEEN));
+        steps.add(_ApprovalStep(title: 'King Approval', isApproved: leave.approvedByKing, isPending: leave.pendingWithRank == Rank.KING));
+        break;
+      case Rank.QUEEN:
+        steps.add(_ApprovalStep(title: 'King Approval', isApproved: leave.approvedByKing, isPending: leave.pendingWithRank == Rank.KING));
+        break;
+      case Rank.KING:
+        break;
     }
 
     if (leave.status == LeaveStatus.REJECTED) {
       return const _ApprovalStep(title: 'Request Status', isRejected: true);
     }
     if (leave.status == LeaveStatus.APPROVED) {
-      return const _ApprovalStep(title: 'Request Status', isApproved: true);
+      return const _ApprovalStep(title: 'Leave Approved', isApproved: true);
     }
 
     return Column(children: steps);
@@ -93,12 +136,7 @@ class _ApprovalStep extends StatelessWidget {
   final bool isPending;
   final bool isRejected;
 
-  const _ApprovalStep({
-    required this.title,
-    this.isApproved = false,
-    this.isPending = false,
-    this.isRejected = false,
-  });
+  const _ApprovalStep({ required this.title, this.isApproved = false, this.isPending = false, this.isRejected = false, });
 
   @override
   Widget build(BuildContext context) {
@@ -107,21 +145,13 @@ class _ApprovalStep extends StatelessWidget {
     String statusText;
 
     if (isApproved) {
-      icon = Icons.check_circle;
-      color = Colors.green;
-      statusText = 'Approved';
+      icon = Icons.check_circle; color = Colors.green; statusText = 'Approved';
     } else if (isRejected) {
-      icon = Icons.cancel;
-      color = Colors.red;
-      statusText = 'Rejected';
+      icon = Icons.cancel; color = Colors.red; statusText = 'Rejected';
     } else if (isPending) {
-      icon = Icons.hourglass_top_rounded;
-      color = Colors.orange;
-      statusText = 'Pending';
+      icon = Icons.hourglass_top_rounded; color = Colors.orange; statusText = 'Pending';
     } else {
-      icon = Icons.circle_outlined;
-      color = Colors.grey;
-      statusText = 'Queued';
+      icon = Icons.circle_outlined; color = Colors.grey; statusText = 'Queued';
     }
 
     return ListTile(

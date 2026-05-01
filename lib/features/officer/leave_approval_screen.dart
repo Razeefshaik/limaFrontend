@@ -54,26 +54,77 @@ class _LeaveApprovalScreenState extends ConsumerState<LeaveApprovalScreen> with 
 class _PendingLeavesView extends ConsumerWidget {
   const _PendingLeavesView();
 
-  void _approve(BuildContext context, WidgetRef ref, int leaveId) async {
+  // Updated methods to accept remarks
+  void _approve(BuildContext context, WidgetRef ref, int leaveId, String remarks) async {
     try {
-      await ref.read(apiServiceProvider).approveLeave(leaveId);
+      await ref.read(apiServiceProvider).approveLeave(leaveId, remarks);
       ref.invalidate(pendingLeavesForMeProvider);
       ref.invalidate(allLeaveRequestsProvider);
       ref.invalidate(finalizedLeavesForMyTeamProvider);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red));
     }
   }
 
-  void _reject(BuildContext context, WidgetRef ref, int leaveId) async {
+  void _reject(BuildContext context, WidgetRef ref, int leaveId, String remarks) async {
     try {
-      await ref.read(apiServiceProvider).rejectLeave(leaveId);
+      await ref.read(apiServiceProvider).rejectLeave(leaveId, remarks);
       ref.invalidate(pendingLeavesForMeProvider);
       ref.invalidate(allLeaveRequestsProvider);
       ref.invalidate(finalizedLeavesForMyTeamProvider);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red));
     }
+  }
+
+  // New helper method to show the dialog
+  void _showActionDialog(BuildContext context, WidgetRef ref, int leaveId, bool isApproving) {
+    final remarksController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isApproving ? 'Approve Leave' : 'Reject Leave'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: remarksController,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: 'Remarks (Optional for Approve)',
+              hintText: isApproving ? 'e.g., Report back by 1800 hrs.' : 'Reason for rejection...',
+            ),
+            validator: (value) {
+              if (!isApproving && (value == null || value.trim().isEmpty)) {
+                return 'Remarks are required for rejection.';
+              }
+              return null;
+            },
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() == true) {
+                final remarks = remarksController.text;
+                Navigator.of(context).pop();
+                if (isApproving) {
+                  _approve(context, ref, leaveId, remarks);
+                } else {
+                  _reject(context, ref, leaveId, remarks);
+                }
+              }
+            },
+            child: Text(isApproving ? 'Approve' : 'Reject'),
+            style: FilledButton.styleFrom(
+              backgroundColor: isApproving ? Colors.green : Colors.red,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -89,8 +140,8 @@ class _PendingLeavesView extends ConsumerWidget {
           child: _LeaveList(
             requests: requests,
             showActions: true,
-            onApprove: (id) => _approve(context, ref, id),
-            onReject: (id) => _reject(context, ref, id),
+            onApprove: (id) => _showActionDialog(context, ref, id, true),
+            onReject: (id) => _showActionDialog(context, ref, id, false),
           ),
         );
       },
@@ -108,7 +159,9 @@ class _FinalizedLeavesView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final userRank = ref.watch(authProvider).rank;
 
-    final providerToWatch = (userRank == 'CO')
+    final bool isOverallOfficer = (userRank == 'KING' || userRank == 'QUEEN' || userRank == 'ROOK');
+
+    final providerToWatch = isOverallOfficer
         ? allLeaveRequestsProvider
         : finalizedLeavesForMyTeamProvider;
 
@@ -137,12 +190,7 @@ class _LeaveList extends StatelessWidget {
   final Function(int)? onApprove;
   final Function(int)? onReject;
 
-  const _LeaveList({
-    required this.requests,
-    this.showActions = false,
-    this.onApprove,
-    this.onReject,
-  });
+  const _LeaveList({ required this.requests, this.showActions = false, this.onApprove, this.onReject });
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +205,7 @@ class _LeaveList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(request.user.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              Text('Army ID: ${request.user.armyId} | Bty: ${request.user.bty.toString().split('.').last}'),
+              Text('User ID: ${request.user.armyId} | Team: ${request.user.bty.toString().split('.').last}'),
               const SizedBox(height: 8),
               Chip(label: Text('${formatter.format(request.fromDate)} - ${formatter.format(request.toDate)}')),
               const Divider(height: 24),

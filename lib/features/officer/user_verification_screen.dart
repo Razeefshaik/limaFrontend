@@ -13,7 +13,7 @@ class UserVerificationScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar( const SnackBar(content: Text('User approved successfully!')), );
       ref.invalidate(pendingUsersProvider);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red),);
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Colors.red),);
     }
   }
 
@@ -43,9 +43,9 @@ class UserVerificationScreen extends ConsumerWidget {
                     children: [
                       Text(user.name, style: Theme.of(context).textTheme.titleLarge),
                       const SizedBox(height: 8),
-                      Text('Army ID: ${user.armyId}'),
+                      Text('User ID: ${user.armyId}'),
                       Text('Email: ${user.email}'),
-                      Text('Rank: ${user.rank.toString().split('.').last}'),
+                      Text('Role: ${user.rank.toString().split('.').last}'),
                       const Divider(height: 24),
                       Align(
                         alignment: Alignment.centerRight,

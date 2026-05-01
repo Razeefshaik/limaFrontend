@@ -21,20 +21,33 @@ class LeaveDataView extends ConsumerWidget {
             return const Center(child: Text('No subordinate data to display.'));
           }
 
-          final jcos = summaries.where((s) => s.subordinate.rank == Rank.JCO).toList();
-          final ors = summaries.where((s) => s.subordinate.rank == Rank.OR).toList();
+          // --- THIS IS THE FIX ---
+          // Grouping by all the new ranks.
+          final knights = summaries.where((s) => s.subordinate.rank == Rank.KNIGHT).toList();
+          final rooks = summaries.where((s) => s.subordinate.rank == Rank.ROOK).toList();
+          final bishops = summaries.where((s) => s.subordinate.rank == Rank.BISHOP).toList();
+          final pawns = summaries.where((s) => s.subordinate.rank == Rank.PAWN_SIPAHI).toList();
+          // --- END OF FIX ---
 
           return RefreshIndicator(
             onRefresh: () => ref.refresh(subordinateLeaveSummaryProvider.future),
             child: ListView(
               padding: const EdgeInsets.all(8.0),
               children: [
-                if (jcos.isNotEmpty) ...[
-                  _buildRankSection(context, 'Junior Commissioned Officers (JCOs)', jcos, formatter),
+                if (knights.isNotEmpty) ...[
+                  _buildRankSection(context, 'Knights', knights, formatter),
                   const SizedBox(height: 16),
                 ],
-                if (ors.isNotEmpty) ...[
-                  _buildRankSection(context, 'Other Ranks (ORs)', ors, formatter),
+                if (rooks.isNotEmpty) ...[
+                  _buildRankSection(context, 'Rooks', rooks, formatter),
+                  const SizedBox(height: 16),
+                ],
+                if (bishops.isNotEmpty) ...[
+                  _buildRankSection(context, 'Bishops', bishops, formatter),
+                  const SizedBox(height: 16),
+                ],
+                if (pawns.isNotEmpty) ...[
+                  _buildRankSection(context, 'Pawns', pawns, formatter),
                 ],
               ],
             ),
@@ -60,7 +73,7 @@ class LeaveDataView extends ConsumerWidget {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Army ID: ${summary.subordinate.armyId} | Bty: ${summary.subordinate.bty.toString().split('.').last}'),
+                Text('User ID: ${summary.subordinate.armyId} | Team: ${summary.subordinate.bty.toString().split('.').last}'),
                 const SizedBox(height: 4),
                 Text('Total Leaves Approved: ${summary.totalLeavesTaken}'),
                 Text('Last Leave Ended: ${summary.lastLeaveEndDate != null ? formatter.format(summary.lastLeaveEndDate!) : 'N/A'}'),

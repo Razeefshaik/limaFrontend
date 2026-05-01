@@ -1,10 +1,16 @@
 // You can switch between local IP and ngrok URL by commenting/uncommenting the appropriate line
 // For local network testing (only works when on the same network)
-// const String BASE_URL = "http://192.168.214.144:8080";
+// const String BASE_URL = "https://0d5c79d6a355.ngrok-free.app";
 
 // For ngrok tunneling (works from anywhere, but requires active ngrok session)
 // Replace with your actual ngrok URL when running ngrok
-const String BASE_URL = "https://fd5c739a4bc2.ngrok-free.app";
+const String BASE_URL = "https://limabackend-v0if.onrender.com";
+//const String BASE_URL = "Lima-backend-env.eba-npmiq5rs.ap-northeast-1.elasticbeanstalk.com";
+
+//const String BASE_URL = "https://d7c2e71a5376.ngrok-free.app";
+
+//https://4a697f5e0a48.ngrok-free.app
+//Lima-backend-env.eba-npmiq5rs.ap-northeast-1.elasticbeanstalk.com
 
 // Instructions:
 // 1. To use ngrok: Run 'ngrok http 8080' in terminal

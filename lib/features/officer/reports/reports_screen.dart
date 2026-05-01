@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lima/features/officer/reports/leave_analysis_view.dart';
-import 'package:lima/features/officer/reports/on_leave_view.dart';
+import 'package:lima/features/officer/reports/analysis_screen.dart';
 import 'package:lima/features/officer/reports/leave_data_view.dart';
+import 'package:lima/features/officer/reports/on_leave_view.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -41,7 +41,7 @@ class _ReportsScreenState extends State<ReportsScreen> with SingleTickerProvider
         children: const [
           LeaveDataView(),
           OnLeaveView(),
-          LeaveAnalysisView(),
+          AnalysisScreen(),
         ],
       ),
     );

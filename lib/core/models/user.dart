@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum Rank { CO, BC, JCO, OR }
+enum Rank { KING, QUEEN, ROOK, KNIGHT, BISHOP,  PAWN_SIPAHI }
 enum Bty { P, Q, R, H, OC }
 enum AccountStatus { PENDING_VERIFICATION, ACTIVE, INACTIVE }
 
@@ -30,9 +30,15 @@ class UserInfo {
       name: json['name'],
       email: json['email'],
       armyId: json['armyId'],
-      accountStatus: AccountStatus.values.firstWhere((e) => e.name == json['accountStatus'], orElse: () => AccountStatus.PENDING_VERIFICATION),
-      rank: Rank.values.firstWhere((e) => e.name == json['rank'], orElse: () => Rank.OR),
-      bty: Bty.values.firstWhere((e) => e.name == json['bty'], orElse: () => Bty.P),
+      accountStatus: AccountStatus.values.firstWhere(
+              (e) => e.name == json['accountStatus'],
+          orElse: () => AccountStatus.PENDING_VERIFICATION),
+      rank: Rank.values.firstWhere(
+              (e) => e.name == json['rank'],
+          orElse: () => Rank.PAWN_SIPAHI),
+      bty: Bty.values.firstWhere(
+              (e) => e.name == json['bty'],
+          orElse: () => Bty.P),
     );
   }
 }

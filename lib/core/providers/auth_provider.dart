@@ -5,17 +5,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 //import 'package:lima/core/utils/constants.dart';
 import '../../utils/constants.dart';
-import '../models/subordinate_leave_summary.dart';
 import '../models/user.dart';
-import 'data_providers.dart';
-
 
 @immutable
 class AuthState {
   final bool isLoading;
   final String? error;
   final bool isAuthenticated;
-  final String? rank; // Changed from role
+  final String? rank;
 
   const AuthState({ this.isLoading = false, this.error, this.isAuthenticated = false, this.rank, });
 
@@ -40,7 +37,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   Future<void> _checkAuthStatus() async {
     state = state.copyWith(isLoading: true);
     final token = await _storage.read(key: 'token');
-    final rank = await _storage.read(key: 'rank'); // Changed from role
+    final rank = await _storage.read(key: 'rank');
     if (token != null && rank != null) {
       state = state.copyWith(isAuthenticated: true, rank: rank, isLoading: false);
     } else {
@@ -67,7 +64,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         await _storage.write(key: 'token', value: data['token']);
-        await _storage.write(key: 'rank', value: data['rank']); // Changed from role
+        await _storage.write(key: 'rank', value: data['rank']);
         state = state.copyWith( isLoading: false, isAuthenticated: true, rank: data['rank'], );
       } else {
         final errorMsg = _extractErrorMessage(response.body);
@@ -85,10 +82,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
         Uri.parse("$BASE_URL/auth/signup"),
         headers: { "Content-Type": "application/json", 'ngrok-skip-browser-warning': 'true' },
         body: jsonEncode({
-          "name": name, "email": email, "armyId": armyId,
+          "name": name,
+          "email": email,
+          "armyId": armyId,
           "password": password,
-          "rank": rank.toString().split('.').last, // Changed from role
-          "bty": bty.toString().split('.').last,   // Changed from team
+          "rank": rank.toString().split('.').last,
+          "bty": bty.toString().split('.').last,
           "secretKey": secretKey,
         }),
       ).timeout(_timeoutDuration);

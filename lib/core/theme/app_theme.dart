@@ -8,6 +8,8 @@ class AppTheme {
   static const Color textPrimary = Colors.white;
   static const Color textSecondary = Colors.white70;
 
+  static const Color brandGold = Color(0xFFBDB76B);
+
   static final ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: background,

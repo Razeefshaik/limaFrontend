@@ -1,3 +1,21 @@
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        // This is the crucial line for Firebase
+        classpath("com.google.gms:google-services:4.4.1")
+
+        // Your file should also have this line for Kotlin
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22")
+    }
+}
+
+
+
 allprojects {
     repositories {
         google()
